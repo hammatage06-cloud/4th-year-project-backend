@@ -1,0 +1,25 @@
+# Dependencies and generated output
+node_modules/
+coverage/
+dist/
+build/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+.secrets/
+secrets/
+certs/
+
+# Logs and package-manager debug files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
