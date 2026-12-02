@@ -36,6 +36,7 @@ jobs:
         env:
           AWS_REGION: ${{ vars.AWS_REGION }}
           AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
         run: |
           if [ -z "$AWS_REGION" ]; then
             echo "::error::Set the AWS_REGION repository variable to your ECR region."
@@ -43,6 +44,10 @@ jobs:
           fi
           if [ -z "$AWS_ROLE_ARN" ]; then
             echo "::error::Set AWS_ROLE_ARN to the ARN of an IAM role trusted for this GitHub repository via OIDC."
+            exit 1
+          fi
+          if [ -z "$ECR_REPOSITORY" ]; then
+            echo "::error::Set the ECR_REPOSITORY repository variable to your backend ECR repository name."
             exit 1
           fi
 
@@ -63,7 +68,7 @@ jobs:
         env:
           LOCAL_IMAGE: deployhub-backend:${{ github.sha }}
           REGISTRY: ${{ steps.ecr.outputs.registry }}
-          REPOSITORY: 4th-yr-project-backend
+          REPOSITORY: ${{ vars.ECR_REPOSITORY }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           docker tag "$LOCAL_IMAGE" "$REGISTRY/$REPOSITORY:$IMAGE_TAG"
