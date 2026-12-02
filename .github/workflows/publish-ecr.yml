@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   image:
@@ -31,33 +30,24 @@ jobs:
           vuln-type: os,library
           severity: HIGH,CRITICAL
 
-      - name: Validate AWS publishing configuration
+      - name: Validate AWS region
         if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
           AWS_REGION: ${{ vars.AWS_REGION }}
-          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
-          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
         run: |
           if [ -z "$AWS_REGION" ]; then
             echo "::error::Set the AWS_REGION repository variable to your ECR region."
             exit 1
           fi
-          if [ -z "$AWS_ROLE_ARN" ]; then
-            echo "::error::Set AWS_ROLE_ARN to the ARN of an IAM role trusted for this GitHub repository via OIDC."
-            exit 1
-          fi
-          if [ -z "$ECR_REPOSITORY" ]; then
-            echo "::error::Set the ECR_REPOSITORY repository variable to your backend ECR repository name."
-            exit 1
-          fi
 
-      - name: Configure AWS credentials with OIDC
+      - name: Configure AWS credentials
         if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ vars.AWS_REGION }}
-          audience: sts.amazonaws.com
+
       - name: Sign in to Amazon ECR
         if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         id: ecr
@@ -68,7 +58,7 @@ jobs:
         env:
           LOCAL_IMAGE: deployhub-backend:${{ github.sha }}
           REGISTRY: ${{ steps.ecr.outputs.registry }}
-          REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          REPOSITORY: 4th-yr-project-backend
           IMAGE_TAG: ${{ github.sha }}
         run: |
           docker tag "$LOCAL_IMAGE" "$REGISTRY/$REPOSITORY:$IMAGE_TAG"
